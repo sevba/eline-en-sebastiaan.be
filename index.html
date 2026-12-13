@@ -2,27 +2,40 @@
 <html lang="nl">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Eline &amp; Sebastiaan</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Save the date – Eline &amp; Sebastiaan</title>
+  <meta name="description" content="Save the date: het huwelijk van Eline &amp; Sebastiaan, zaterdag 29 mei 2027, Blickenberg – Borgloon.">
+  <meta property="og:title" content="Save the date – Eline &amp; Sebastiaan">
+  <meta property="og:description" content="Zaterdag 29 mei 2027, Blickenberg – Borgloon">
+  <meta property="og:image" content="https://eline-en-sebastiaan.be/savethedate.jpeg">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#ffffff">
   <style>
-    html, body { height: 100%; margin: 0; }
+    html, body { margin: 0; height: 100%; background: #fff; }
     body {
       display: flex;
       align-items: center;
       justify-content: center;
-      background: #faf7f2;
-      color: #3a3a3a;
-      font-family: Georgia, "Times New Roman", serif;
-      text-align: center;
+      height: 100vh;
+      height: 100dvh;
+      box-sizing: border-box;
+      overflow: hidden;
     }
-    h1 { font-weight: normal; font-size: clamp(2rem, 7vw, 4rem); margin: 0; letter-spacing: 0.02em; }
-    p { margin-top: 1rem; font-size: 1.1rem; color: #7a7a7a; }
+    img {
+      display: block;
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+    }
+    /* Desktop and tablet: some white space around the card */
+    @media (min-width: 700px) {
+      body { padding: 3vh; }
+    }
   </style>
 </head>
 <body>
-  <main>
-    <h1>Eline &amp; Sebastiaan</h1>
-    <p>Binnenkort meer.</p>
-  </main>
+  <img src="savethedate.jpeg" width="900" height="1600"
+       alt="Save the date voor het huwelijk van Eline &amp; Sebastiaan, zaterdag 29 mei 2027, Blickenberg – Borgloon. Officiële uitnodiging volgt.">
 </body>
 </html>
