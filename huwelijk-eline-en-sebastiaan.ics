@@ -13,5 +13,10 @@ LOCATION:Blickenberg\, Borgloon
 DESCRIPTION:Save the date! Officiële uitnodiging volgt.
 URL:https://eline-en-sebastiaan.be/
 TRANSP:OPAQUE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Huwelijk Eline & Sebastiaan – nog een week
+TRIGGER:-P6DT15H
+END:VALARM
 END:VEVENT
 END:VCALENDAR
