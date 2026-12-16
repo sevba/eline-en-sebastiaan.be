@@ -1,0 +1,17 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//eline-en-sebastiaan.be//save-the-date//NL
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:trouw-20270529@eline-en-sebastiaan.be
+DTSTAMP:20261216T120000Z
+DTSTART;VALUE=DATE:20270529
+DTEND;VALUE=DATE:20270530
+SUMMARY:Trouw Eline & Sebastiaan
+LOCATION:Blickenberg\, Borgloon
+DESCRIPTION:Save the date! Officiële uitnodiging volgt.
+URL:https://eline-en-sebastiaan.be/
+TRANSP:OPAQUE
+END:VEVENT
+END:VCALENDAR

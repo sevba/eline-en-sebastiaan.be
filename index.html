@@ -10,7 +10,28 @@
   <meta property="og:image" content="https://eline-en-sebastiaan.be/savethedate.jpeg">
   <meta property="og:type" content="website">
   <meta name="theme-color" content="#ffffff">
+  <link rel="preload" href="fonts/cormorant-garamond-italic.woff2" as="font" type="font/woff2" crossorigin>
   <style>
+    /* Fonts: self-hosted (SIL Open Font License), latin subset */
+    @font-face { font-family: "Cormorant Garamond"; font-style: italic; font-weight: 500; font-display: swap;
+      src: url(fonts/cormorant-garamond-italic.woff2) format("woff2"); }
+    @font-face { font-family: "Cormorant Garamond"; font-style: normal; font-weight: 500; font-display: swap;
+      src: url(fonts/cormorant-garamond.woff2) format("woff2"); }
+    @font-face { font-family: "Jost"; font-style: normal; font-weight: 400 500; font-display: swap;
+      src: url(fonts/jost.woff2) format("woff2"); }
+
+    :root {
+      --gold: #A97C42;
+      --gold-text: #8C6A3A;
+      --sage: #4E6655;
+      --sage-light: #F1F4EF;
+      --ink: #1D1D1B;
+      --muted: #6B716A;
+      --line: #ECEEE9;
+      --serif: "Cormorant Garamond", Georgia, serif;
+      --sans: Jost, "Helvetica Neue", Arial, sans-serif;
+      --pad: 0px;
+    }
     html, body { margin: 0; height: 100%; background: #fff; }
     body {
       display: flex;
@@ -20,22 +41,272 @@
       height: 100dvh;
       box-sizing: border-box;
       overflow: hidden;
+      font-family: var(--sans);
     }
-    img {
-      display: block;
-      max-width: 100%;
-      max-height: 100%;
-      width: auto;
-      height: auto;
-    }
+
     /* Desktop and tablet: some white space around the card */
     @media (min-width: 700px) {
-      body { padding: 3vh; }
+      :root { --pad: 3vh; }
     }
+
+    /* The card: 9:16, as large as fits the screen */
+    .card {
+      position: relative;
+      width: min(calc(100vw - 2 * var(--pad)), calc((100vh - 2 * var(--pad)) * 9 / 16));
+      width: min(calc(100vw - 2 * var(--pad)), calc((100dvh - 2 * var(--pad)) * 9 / 16));
+      aspect-ratio: 9 / 16;
+      container-type: inline-size;
+    }
+    .card img { display: block; width: 100%; height: 100%; }
+
+    /* "Zet in je agenda". Phone and narrow screens: on the card,
+       in the strip under "Officiële Uitnodiging volgt" */
+    .cal-link {
+      position: absolute;
+      right: 5.6%;
+      top: calc(93.7% - 22px);
+      display: flex;
+      align-items: center;
+      gap: 0.4em;
+      min-height: 44px;
+      padding: 0 8px;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      color: var(--gold-text);
+      font-family: var(--serif);
+      font-style: italic;
+      font-weight: 500;
+      font-size: 15px;
+      font-size: clamp(13px, 3.85cqw, 17px);
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .cal-link svg { width: 0.87em; height: 0.87em; flex-shrink: 0; }
+    .cal-link span {
+      text-decoration: underline;
+      text-decoration-thickness: 0.5px;
+      text-underline-offset: 3px;
+      text-decoration-color: rgba(169, 124, 66, 0.5);
+    }
+    .cal-link:hover { color: #6E5230; }
+    .cal-link:focus-visible { outline: 1px solid var(--gold); outline-offset: 2px; border-radius: 4px; }
+    .cal-link .rule { display: none; }
+
+    /* Wide screens: in the margin right of the card, level with the date */
+    @media (min-width: 900px) and (min-aspect-ratio: 11/10) {
+      .cal-link {
+        right: auto;
+        left: 100%;
+        top: calc(76.9% - 22px);
+        padding-left: 0;
+        gap: 0;
+        font-size: 18px;
+      }
+      .cal-link .rule {
+        display: block;
+        width: 32px;
+        margin: 0 14px 0 28px;
+        border-top: 1px solid rgba(169, 124, 66, 0.55);
+      }
+      .cal-link svg { margin-right: 8px; }
+      .cal-link span { text-underline-offset: 4px; }
+    }
+
+    /* The dialog: a bottom sheet on phones, a centered dialog on wider screens */
+    dialog {
+      border: 0;
+      padding: 0;
+      margin: auto auto 0;
+      width: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      box-sizing: border-box;
+      background: #fff;
+      color: var(--ink);
+      border-radius: 22px 22px 0 0;
+      box-shadow: 0 -8px 30px rgba(30, 40, 32, 0.14);
+      font-family: var(--sans);
+      overscroll-behavior: contain;
+    }
+    dialog::backdrop { background: rgba(28, 34, 30, 0.38); }
+    dialog[open] { animation: sheet-in 0.22s ease-out; }
+    @keyframes sheet-in { from { transform: translateY(24px); opacity: 0; } }
+
+    .sheet {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding: 10px 20px calc(30px + env(safe-area-inset-bottom));
+    }
+    .grabber { align-self: center; width: 36px; height: 4px; border-radius: 2px; background: #DCE1DA; }
+    .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .eyebrow { margin: 0 0 6px; font-size: 11px; line-height: 1.2; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--sage); }
+    .title { margin: 0; font-family: var(--serif); font-weight: 500; font-size: 27px; line-height: 1.1; color: var(--ink); }
+    .close {
+      width: 44px; height: 44px; margin: -8px -12px 0 0; flex-shrink: 0;
+      border: 0; background: transparent; color: var(--sage); cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .close:focus-visible { outline: 1px solid var(--gold); outline-offset: -6px; border-radius: 50%; }
+    .facts { display: flex; flex-direction: column; gap: 6px; font-size: 14.5px; line-height: 1.35; color: #3A3B38; }
+    .facts div { display: flex; align-items: center; gap: 10px; }
+    .facts svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+    .opt {
+      display: flex; align-items: center; gap: 14px;
+      min-height: 50px; padding: 6px 2px; box-sizing: border-box;
+      border-bottom: 1px solid var(--line);
+      color: var(--ink); text-decoration: none; font-size: 15px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .others .opt:last-child { border-bottom: 0; }
+    .opt .ic {
+      width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
+      background: var(--sage-light); color: var(--sage);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .opt .ic svg { width: 16px; height: 16px; }
+    .opt .label { flex-grow: 1; display: flex; flex-direction: column; gap: 2px; }
+    .opt .note { color: var(--muted); }
+    .opt .sub { display: none; font-size: 13px; }
+    .opt .chev { width: 14px; height: 14px; color: var(--gold); flex-shrink: 0; }
+    .opt:hover .label > span:first-child { text-decoration: underline; text-decoration-color: rgba(169, 124, 66, 0.5); text-underline-offset: 3px; }
+    .opt:focus-visible { outline: 1px solid var(--gold); outline-offset: 2px; border-radius: 6px; }
+
+    /* The guest's own calendar: the large first button */
+    .opt.primary {
+      min-height: 64px; padding: 10px 16px; border: 0; border-radius: 14px;
+      background: var(--sage); color: #fff; font-size: 16px; font-weight: 500;
+    }
+    .opt.primary .ic { width: 36px; height: 36px; background: rgba(255, 255, 255, 0.14); color: #fff; }
+    .opt.primary .ic svg { width: 18px; height: 18px; }
+    .opt.primary .note { display: none; }
+    .opt.primary .sub { display: block; font-weight: 400; color: rgba(255, 255, 255, 0.86); }
+    .opt.primary .chev { width: 16px; height: 16px; color: #fff; }
+    .opt.primary:hover { background: #435A4A; }
+    .opt.primary:hover .label > span:first-child { text-decoration: none; }
+    .others { display: flex; flex-direction: column; }
+    .others-label { margin: 0 0 2px; font-size: 12px; color: var(--muted); }
+
+    @media (min-width: 700px) {
+      dialog {
+        margin: auto;
+        width: 440px;
+        border-radius: 18px;
+        box-shadow: 0 24px 60px rgba(30, 40, 32, 0.22);
+      }
+      dialog[open] { animation-name: dialog-in; }
+      @keyframes dialog-in { from { transform: translateY(8px); opacity: 0; } }
+      .sheet { padding: 28px 28px 24px; }
+      .grabber { display: none; }
+      .close { margin: -12px -14px 0 0; }
+    }
+    @media (prefers-reduced-motion: reduce) { dialog[open] { animation: none; } }
   </style>
 </head>
 <body>
-  <img src="savethedate.jpeg" width="900" height="1600"
-       alt="Save the date voor het huwelijk van Eline &amp; Sebastiaan, zaterdag 29 mei 2027, Blickenberg – Borgloon. Officiële uitnodiging volgt.">
+  <div class="card">
+    <img src="savethedate.jpeg" width="900" height="1600"
+         alt="Save the date voor het huwelijk van Eline &amp; Sebastiaan, zaterdag 29 mei 2027, Blickenberg – Borgloon. Officiële uitnodiging volgt.">
+    <button type="button" class="cal-link" aria-haspopup="dialog" aria-controls="cal-dialog">
+      <i class="rule" aria-hidden="true"></i>
+      <svg viewBox="0 0 24 24" fill="none" stroke="#A97C42" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4M12 12.5v5M9.5 15h5"/></svg>
+      <span>Zet in je agenda</span>
+    </button>
+  </div>
+
+  <dialog id="cal-dialog" aria-labelledby="cal-title">
+    <div class="sheet">
+      <div class="grabber" aria-hidden="true"></div>
+      <div class="head">
+        <div>
+          <p class="eyebrow">Zet in je agenda</p>
+          <h2 class="title" id="cal-title">Trouw Eline &amp; Sebastiaan</h2>
+        </div>
+        <button type="button" class="close" aria-label="Sluiten">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="facts">
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="#A97C42" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></svg><span>zaterdag 29 mei 2027 · hele dag</span></div>
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="#A97C42" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><span>Blickenberg, Borgloon</span></div>
+      </div>
+
+      <div class="primary-slot"></div>
+
+      <div class="others">
+        <p class="others-label">Of kies een andere agenda</p>
+
+        <a class="opt" data-cal="apple" href="trouw-eline-en-sebastiaan.ics">
+          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg></span>
+          <span class="label"><span>Apple-agenda <span class="note">(iPhone, iPad, Mac)</span></span><span class="sub">iPhone, iPad en Mac</span></span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+        </a>
+
+        <a class="opt" data-cal="google" target="_blank" rel="noopener"
+           href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Trouw%20Eline%20%26%20Sebastiaan&amp;dates=20270529%2F20270530&amp;location=Blickenberg%2C%20Borgloon&amp;details=Save%20the%20date!%20Offici%C3%ABle%20uitnodiging%20volgt.%0Ahttps%3A%2F%2Feline-en-sebastiaan.be%2F">
+          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.6 5.4 3.6 8.5s-1.1 5.9-3.6 8.5c-2.5-2.6-3.6-5.4-3.6-8.5s1.1-5.9 3.6-8.5z"/></svg></span>
+          <span class="label"><span>Google Agenda</span><span class="sub">Android en Gmail</span></span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+        </a>
+
+        <a class="opt" data-cal="outlookcom" target="_blank" rel="noopener"
+           href="https://outlook.live.com/calendar/0/deeplink/compose?path=%2Fcalendar%2Faction%2Fcompose&amp;rru=addevent&amp;startdt=2027-05-29&amp;enddt=2027-05-30&amp;allday=true&amp;subject=Trouw%20Eline%20%26%20Sebastiaan&amp;location=Blickenberg%2C%20Borgloon&amp;body=Save%20the%20date!%20Offici%C3%ABle%20uitnodiging%20volgt.%20https%3A%2F%2Feline-en-sebastiaan.be%2F">
+          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="6" width="17" height="12.5" rx="2"/><path d="M4 7l8 6 8-6"/></svg></span>
+          <span class="label"><span>Outlook.com / Hotmail</span></span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+        </a>
+
+        <a class="opt" data-cal="office" target="_blank" rel="noopener"
+           href="https://outlook.office.com/calendar/0/deeplink/compose?path=%2Fcalendar%2Faction%2Fcompose&amp;rru=addevent&amp;startdt=2027-05-29&amp;enddt=2027-05-30&amp;allday=true&amp;subject=Trouw%20Eline%20%26%20Sebastiaan&amp;location=Blickenberg%2C%20Borgloon&amp;body=Save%20the%20date!%20Offici%C3%ABle%20uitnodiging%20volgt.%20https%3A%2F%2Feline-en-sebastiaan.be%2F">
+          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="7" width="17" height="12.5" rx="2"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3.5 12.5h17"/></svg></span>
+          <span class="label"><span>Outlook / Microsoft 365 <span class="note">(werk)</span></span></span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+        </a>
+
+        <a class="opt" data-cal="ics" href="trouw-eline-en-sebastiaan.ics" download>
+          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/></svg></span>
+          <span class="label"><span>Andere agenda <span class="note">(.ics-bestand)</span></span></span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    (function () {
+      var dialog = document.getElementById("cal-dialog");
+      var openBtn = document.querySelector(".cal-link");
+      var closeBtn = dialog.querySelector(".close");
+
+      // The guest's own calendar becomes the large first button:
+      // Apple on iPhone, iPad and Mac, Google everywhere else.
+      var ua = navigator.userAgent;
+      var isApple = /iPad|iPhone|iPod|Macintosh/.test(ua) && !/Android/.test(ua);
+      var primary = dialog.querySelector('[data-cal="' + (isApple ? "apple" : "google") + '"]');
+      primary.classList.add("primary");
+      dialog.querySelector(".primary-slot").replaceWith(primary);
+
+      // No <dialog> support (very old browsers): the button falls back to the .ics file.
+      if (typeof dialog.showModal !== "function") {
+        openBtn.addEventListener("click", function () { location.href = "trouw-eline-en-sebastiaan.ics"; });
+        return;
+      }
+
+      openBtn.addEventListener("click", function () {
+        dialog.showModal();
+        closeBtn.focus();
+      });
+      closeBtn.addEventListener("click", function () { dialog.close(); });
+      // A tap on the backdrop closes the dialog.
+      dialog.addEventListener("click", function (e) { if (e.target === dialog) dialog.close(); });
+      // Close after choosing a calendar, so the page is clean when the guest comes back.
+      dialog.querySelectorAll(".opt").forEach(function (a) {
+        a.addEventListener("click", function () { setTimeout(function () { dialog.close(); }, 300); });
+      });
+    })();
+  </script>
 </body>
 </html>
